@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FuckSoccer</title>
+<style>
+body{margin:0;background:#172b20;color:white;font-family:Arial;text-align:center}
+h1{color:#62ff85}
+input,button{padding:12px;margin:5px;border:0;border-radius:9px;font-size:16px}
+button{background:#36d66b;font-weight:bold}
+#field{position:relative;margin:15px auto;background:#278b45;border:4px solid white;border-radius:12px;width:92%;height:300px;overflow:hidden}
+.line{position:absolute;left:50%;height:100%;border-left:2px solid white}
+.player{position:absolute;width:25px;height:25px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);border:3px solid #222}
+#p2{background:#ffdf45}
+#ball{position:absolute;width:17px;height:17px;background:white;border-radius:50%;transform:translate(-50%,-50%);left:50%;top:50%}
+.controls{display:flex;justify-content:space-around;margin:15px}
+.controls button{width:65px;height:55px}
+</style>
+</head>
+<body>
+<h1>⚽ FUCKSOCCER</h1>
+<p>Arkadaşınla çevrimiçi futbol oyna!</p>
+<input id="room" placeholder="Oda kodu">
+<button onclick="join()">Odaya Gir</button>
+<p id="status">Bağlanmayı bekliyor...</p>
+<div id="field">
+<div class="line"></div>
+<div id="p1" class="player" style="left:20%;top:50%"></div>
+<div id="p2" class="player" style="left:80%;top:50%"></div>
+<div id="ball"></div>
+</div>
+<div class="controls">
+<button onclick="move(0,-10)">⬆️</button>
+<button onclick="move(-10,0)">⬅️</button>
+<button onclick="move(10,0)">➡️</button>
+<button onclick="move(0,10)">⬇️</button>
+<button onclick="shoot()">ŞUT</button>
+</div>
+<script>
+let ws,room,myX=20,myY=50,opX=80,opY=50;
+function join(){
+ room=document.getElementById("room").value.trim();
+ ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host);
+ ws.onopen=()=>ws.send(JSON.stringify({type:"join",room}));
+ ws.onmessage=e=>{
+  const d=JSON.parse(e.data);
+  if(d.type==="joined"){room=d.room;document.getElementById("room").value=room;document.getElementById("status").innerText="Oda kodun: "+room;}
+  if(d.type==="move"){opX=d.x;opY=d.y;document.getElementById("p2").style.left=opX+"%";document.getElementById("p2").style.top=opY+"%";}
+  if(d.type==="opponent")document.getElementById("status").innerText="Rakip bağlandı!";
+  if(d.type==="error")document.getElementById("status").innerText=d.message;
+ };
+}
+function move(x,y){
+ if(!ws||ws.readyState!==1)return;
+ myX=Math.max(3,Math.min(97,myX+x/3));
+ myY=Math.max(5,Math.min(95,myY+y/3));
+ document.getElementById("p1").style.left=myX+"%";
+ document.getElementById("p1").style.top=myY+"%";
+ ws.send(JSON.stringify({type:"move",x:myX,y:myY}));
+}
+function shoot(){
+ const b=document.getElementById("ball");
+ b.style.left=(myX+(myX<50?15:-15))+"%";
+ b.style.top=myY+"%";
+}
+</script>
+</body>
+</html>
